@@ -3,25 +3,21 @@
 import { useState } from "react";
 import { CARS } from "@/lib/cars";
 import { useSave } from "@/lib/save";
-import Duel from "./Duel";
 import Garage from "./Garage";
-import Shop from "./Shop";
+import Race from "./Race";
 
-type Tab = "garage" | "shop" | "duel";
+type Tab = "race" | "garage";
 
 const TABS: { key: Tab; label: string }[] = [
+  { key: "race", label: "🏁 Carrera" },
   { key: "garage", label: "🚗 Garaje" },
-  { key: "shop", label: "🎁 Tienda" },
-  { key: "duel", label: "⚔️ Duelo" },
 ];
 
 export default function Game() {
   const { save, update, reset } = useSave();
-  const [tab, setTab] = useState<Tab>("garage");
+  const [tab, setTab] = useState<Tab>("race");
 
   if (!save) return <p className="center muted">Cargando tu garaje...</p>;
-
-  const have = CARS.filter((c) => save.owned[c.id]).length;
 
   return (
     <>
@@ -29,8 +25,8 @@ export default function Game() {
         <div className="logo">GARAGE<span>LEGENDS</span></div>
         <div className="hud">
           <span>🪙 <b>{save.coins}</b></span>
-          <span>🚗 <b>{have}/{CARS.length}</b></span>
-          <span>🏆 <b>{save.wins}</b> ganados</span>
+          <span>🚗 <b>{save.owned.length}/{CARS.length}</b></span>
+          <span>🏆 <b>{save.wins}</b> ganadas</span>
         </div>
       </header>
 
@@ -43,9 +39,8 @@ export default function Game() {
       </nav>
 
       <main className="wrap">
+        {tab === "race" && <Race save={save} update={update} />}
         {tab === "garage" && <Garage save={save} update={update} />}
-        {tab === "shop" && <Shop save={save} update={update} />}
-        {tab === "duel" && <Duel save={save} update={update} />}
       </main>
 
       <footer className="foot">
@@ -57,7 +52,7 @@ export default function Game() {
         >
           Reiniciar partida
         </button>
-        <span>Garage Legends · juego hecho con Next.js y TypeScript</span>
+        <span>Garage Legends · Next.js + TypeScript · Fotos: Wikipedia / Wikimedia Commons</span>
       </footer>
     </>
   );

@@ -1,7 +1,6 @@
-// Datos del juego: tipos, rarezas y los 30 autos de colección
+// Datos del juego: tipos, rarezas y los 16 autos de colección
 
 export type Rarity = "comun" | "raro" | "epico" | "legendario";
-export type Stat = "velocidad" | "potencia" | "manejo";
 export type Body = "sport" | "muscle" | "classic";
 
 export interface Car {
@@ -9,33 +8,34 @@ export interface Car {
   name: string;
   year: number;
   rarity: Rarity;
-  body: Body;
+  price: number;
+  wiki: string[]; // artículo(s) de Wikipedia de donde se toma la foto real
+  body: Body; // solo para el dibujo de respaldo
   color: string;
   velocidad: number;
   potencia: number;
   manejo: number;
 }
 
-export const STATS: { key: Stat; label: string; icon: string }[] = [
+export const STATS = [
   { key: "velocidad", label: "Velocidad", icon: "⚡" },
-  { key: "potencia", label: "Potencia", icon: "🔥" },
+  { key: "potencia", label: "Aceleración", icon: "🔥" },
   { key: "manejo", label: "Manejo", icon: "🎯" },
-];
+] as const;
 
 interface RarityInfo {
   label: string;
   color: string;
-  weight: number; // probabilidad al abrir un sobre
-  sell: number; // monedas al vender un repetido
-  min: number; // estadística mínima
-  max: number; // estadística máxima
+  price: number;
+  min: number;
+  max: number;
 }
 
 export const RARITY: Record<Rarity, RarityInfo> = {
-  comun: { label: "Común", color: "#9ca3af", weight: 60, sell: 20, min: 40, max: 60 },
-  raro: { label: "Raro", color: "#38bdf8", weight: 28, sell: 50, min: 58, max: 76 },
-  epico: { label: "Épico", color: "#c084fc", weight: 10, sell: 120, min: 74, max: 90 },
-  legendario: { label: "Legendario", color: "#fbbf24", weight: 2, sell: 300, min: 88, max: 99 },
+  comun: { label: "Común", color: "#9ca3af", price: 150, min: 40, max: 58 },
+  raro: { label: "Raro", color: "#38bdf8", price: 400, min: 56, max: 72 },
+  epico: { label: "Épico", color: "#c084fc", price: 900, min: 70, max: 86 },
+  legendario: { label: "Legendario", color: "#fbbf24", price: 2000, min: 85, max: 99 },
 };
 
 export const RARITY_ORDER: Rarity[] = ["comun", "raro", "epico", "legendario"];
@@ -46,45 +46,33 @@ function stat(id: number, k: number, r: Rarity): number {
   return min + ((id * 37 + k * 53 + 11) % (max - min + 1));
 }
 
-// [nombre, año, rareza, carrocería, color]
-const RAW: [string, number, Rarity, Body, string][] = [
-  ["Rayo 67", 1967, "comun", "muscle", "#ef4444"],
-  ["Trueno GT", 1971, "comun", "muscle", "#f97316"],
-  ["Pionero A1", 1954, "comun", "classic", "#84cc16"],
-  ["Coupé Aurora", 1962, "comun", "classic", "#e11d48"],
-  ["Brisa 500", 1958, "comun", "classic", "#38bdf8"],
-  ["Ciclón S", 1975, "comun", "sport", "#facc15"],
-  ["Duna Rally", 1983, "comun", "sport", "#fb923c"],
-  ["Roble 62", 1962, "comun", "classic", "#16a34a"],
-  ["Halcón 70", 1970, "comun", "muscle", "#64748b"],
-  ["Mini Chispa", 1965, "comun", "classic", "#f472b6"],
-  ["Vagabundo V8", 1969, "comun", "muscle", "#a16207"],
-  ["Neblina 74", 1974, "comun", "sport", "#94a3b8"],
-  ["Cometa RS", 1985, "raro", "sport", "#0ea5e9"],
-  ["Bestia 69", 1969, "raro", "muscle", "#dc2626"],
-  ["Elegante Real", 1957, "raro", "classic", "#a78bfa"],
-  ["Tormenta X", 1988, "raro", "sport", "#14b8a6"],
-  ["Vulcano GT", 1972, "raro", "muscle", "#ea580c"],
-  ["Pantera 90", 1990, "raro", "sport", "#171717"],
-  ["Gran Turismo Sol", 1964, "raro", "classic", "#f59e0b"],
-  ["Dragón R", 1993, "raro", "sport", "#22c55e"],
-  ["Búfalo 71", 1971, "raro", "muscle", "#7c2d12"],
-  ["Fantasma 59", 1959, "epico", "classic", "#e5e7eb"],
-  ["Relámpago Turbo", 1987, "epico", "sport", "#6366f1"],
-  ["Coloso 70", 1970, "epico", "muscle", "#be123c"],
-  ["Estrella Fugaz", 1995, "epico", "sport", "#06b6d4"],
-  ["Emperador 36", 1936, "epico", "classic", "#78350f"],
-  ["Titán Supremo", 1998, "epico", "muscle", "#4d7c0f"],
-  ["Leyenda Dorada", 1955, "legendario", "classic", "#fbbf24"],
-  ["Fénix Hiperauto", 2003, "legendario", "sport", "#f43f5e"],
-  ["Rey del Asfalto", 1968, "legendario", "muscle", "#a21caf"],
+// [nombre, año, rareza, artículos de Wikipedia, carrocería, color de respaldo]
+const RAW: [string, number, Rarity, string[], Body, string][] = [
+  ["Volkswagen Beetle", 1963, "comun", ["Volkswagen Beetle"], "classic", "#84cc16"],
+  ["Mini Cooper", 1964, "comun", ["Mini"], "classic", "#ef4444"],
+  ["Fiat 500", 1965, "comun", ["Fiat 500 (1957)", "Fiat Nuova 500"], "classic", "#38bdf8"],
+  ["Citroën 2CV", 1960, "comun", ["Citroën 2CV"], "classic", "#facc15"],
+  ["Ford Mustang", 1967, "raro", ["Ford Mustang (first generation)"], "muscle", "#dc2626"],
+  ["Chevrolet Camaro", 1969, "raro", ["Chevrolet Camaro (first generation)"], "muscle", "#f97316"],
+  ["Datsun 240Z", 1972, "raro", ["Nissan S30", "Datsun 240Z"], "sport", "#14b8a6"],
+  ["Porsche 911", 1975, "raro", ["Porsche 911 (930)", "Porsche 911"], "sport", "#6366f1"],
+  ["Dodge Charger", 1968, "epico", ["Dodge Charger (B-body)", "Dodge Charger"], "muscle", "#171717"],
+  ["Chevrolet Corvette", 1963, "epico", ["Chevrolet Corvette (C2)"], "sport", "#e5e7eb"],
+  ["Jaguar E-Type", 1961, "epico", ["Jaguar E-Type"], "classic", "#16a34a"],
+  ["Shelby Cobra", 1965, "epico", ["AC Cobra"], "sport", "#2563eb"],
+  ["Ferrari 250 GTO", 1962, "legendario", ["Ferrari 250 GTO"], "classic", "#e11d48"],
+  ["Lamborghini Miura", 1966, "legendario", ["Lamborghini Miura"], "sport", "#f59e0b"],
+  ["McLaren F1", 1993, "legendario", ["McLaren F1"], "sport", "#f97316"],
+  ["Ferrari F40", 1987, "legendario", ["Ferrari F40"], "sport", "#dc2626"],
 ];
 
-export const CARS: Car[] = RAW.map(([name, year, rarity, body, color], id) => ({
+export const CARS: Car[] = RAW.map(([name, year, rarity, wiki, body, color], id) => ({
   id,
   name,
   year,
   rarity,
+  price: RARITY[rarity].price,
+  wiki,
   body,
   color,
   velocidad: stat(id, 1, rarity),
@@ -92,32 +80,20 @@ export const CARS: Car[] = RAW.map(([name, year, rarity, body, color], id) => ({
   manejo: stat(id, 3, rarity),
 }));
 
-export const carById = (id: number): Car => CARS[id];
+export const START_COINS = 200;
+export const START_CAR = 0;
 
-// Elige una rareza al azar según su probabilidad
-function pickRarity(weights: Record<Rarity, number>): Rarity {
-  const total = RARITY_ORDER.reduce((s, r) => s + weights[r], 0);
-  let n = Math.random() * total;
-  for (const r of RARITY_ORDER) {
-    n -= weights[r];
-    if (n <= 0) return r;
-  }
-  return "comun";
-}
+export type Difficulty = "facil" | "medio" | "dificil";
 
-export function randomCar(weights?: Record<Rarity, number>): Car {
-  const w = weights ?? {
-    comun: RARITY.comun.weight,
-    raro: RARITY.raro.weight,
-    epico: RARITY.epico.weight,
-    legendario: RARITY.legendario.weight,
-  };
-  const rarity = pickRarity(w);
-  const pool = CARS.filter((c) => c.rarity === rarity);
+export const DIFFICULTY: Record<Difficulty, { label: string; factor: number; reward: number; rarities: Rarity[] }> = {
+  facil: { label: "Fácil", factor: 0.85, reward: 40, rarities: ["comun"] },
+  medio: { label: "Medio", factor: 0.97, reward: 90, rarities: ["raro", "epico"] },
+  dificil: { label: "Difícil", factor: 1.03, reward: 160, rarities: ["epico", "legendario"] },
+};
+export const LOSE_REWARD = 10;
+
+// Auto rival al azar según la dificultad
+export function rivalFor(d: Difficulty): Car {
+  const pool = CARS.filter((c) => DIFFICULTY[d].rarities.includes(c.rarity));
   return pool[Math.floor(Math.random() * pool.length)];
 }
-
-export const PACK_PRICE = 100;
-export const PACK_SIZE = 3;
-export const WIN_REWARD = 60;
-export const LOSE_REWARD = 10;

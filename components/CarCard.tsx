@@ -1,19 +1,14 @@
-import { RARITY, STATS, type Car, type Stat } from "@/lib/cars";
-import CarArt from "./CarArt";
+import { RARITY, STATS, type Car } from "@/lib/cars";
+import CarPhoto from "./CarPhoto";
 
 interface Props {
   car: Car;
-  count?: number;
-  isNew?: boolean;
-  hideStats?: boolean; // en el duelo, las estadísticas del rival van ocultas
-  onPickStat?: (s: Stat) => void;
-  highlight?: Stat | null;
   small?: boolean;
   selected?: boolean;
   onClick?: () => void;
 }
 
-export default function CarCard({ car, count, isNew, hideStats, onPickStat, highlight, small, selected, onClick }: Props) {
+export default function CarCard({ car, small, selected, onClick }: Props) {
   const r = RARITY[car.rarity];
   return (
     <div
@@ -23,35 +18,17 @@ export default function CarCard({ car, count, isNew, hideStats, onPickStat, high
     >
       <div className="card-top">
         <span className="rarity" style={{ background: r.color }}>{r.label}</span>
-        {isNew && <span className="new">¡NUEVO!</span>}
-        {count && count > 1 && <span className="count">×{count}</span>}
       </div>
-      <CarArt body={car.body} color={car.color} />
+      <CarPhoto car={car} />
       <h3>{car.name}</h3>
       <small className="muted">Modelo {car.year}</small>
       <div className="stats">
-        {STATS.map((s) => {
-          const value = car[s.key];
-          const content = (
-            <>
-              <span>{s.icon} {s.label}</span>
-              <b>{hideStats ? "?" : value}</b>
-            </>
-          );
-          return onPickStat ? (
-            <button
-              key={s.key}
-              className={`stat stat-btn ${highlight === s.key ? "stat-on" : ""}`}
-              onClick={() => onPickStat(s.key)}
-            >
-              {content}
-            </button>
-          ) : (
-            <div key={s.key} className={`stat ${highlight === s.key ? "stat-on" : ""}`}>
-              {content}
-            </div>
-          );
-        })}
+        {STATS.map((s) => (
+          <div key={s.key} className="stat">
+            <span>{s.icon} {s.label}</span>
+            <b>{car[s.key]}</b>
+          </div>
+        ))}
       </div>
     </div>
   );

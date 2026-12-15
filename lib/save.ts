@@ -1,27 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { randomCar } from "./cars";
+import { START_CAR, START_COINS } from "./cars";
 
 // Lo que se guarda en el navegador (localStorage)
 export interface Save {
   coins: number;
-  owned: Record<number, number>; // id del auto -> cuántos tienes
+  owned: number[]; // ids de los autos que ya compraste
   wins: number;
   losses: number;
 }
 
-const KEY = "garage_legends_v1";
+const KEY = "garage_legends_v2";
 
-function newGame(): Save {
-  const owned: Record<number, number> = {};
-  // Regalo inicial: 3 autos comunes
-  for (let i = 0; i < 3; i++) {
-    const car = randomCar({ comun: 1, raro: 0, epico: 0, legendario: 0 });
-    owned[car.id] = (owned[car.id] ?? 0) + 1;
-  }
-  return { coins: 300, owned, wins: 0, losses: 0 };
-}
+const newGame = (): Save => ({ coins: START_COINS, owned: [START_CAR], wins: 0, losses: 0 });
 
 export function useSave() {
   const [save, setSave] = useState<Save | null>(null);

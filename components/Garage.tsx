@@ -1,6 +1,6 @@
 "use client";
 
-import { CARS, RARITY } from "@/lib/cars";
+import { CARS } from "@/lib/cars";
 import type { Save } from "@/lib/save";
 import CarCard from "./CarCard";
 
@@ -10,17 +10,19 @@ interface Props {
 }
 
 export default function Garage({ save, update }: Props) {
-  const have = CARS.filter((c) => save.owned[c.id]).length;
+  const have = save.owned.length;
 
-  // Vender un auto repetido (siempre queda al menos 1)
-  const sell = (id: number, value: number) =>
+  // Comprar un auto con las monedas ganadas en las carreras
+  const buy = (id: number, price: number) =>
     update((s) => {
-      if ((s.owned[id] ?? 0) < 2) return s;
-      return { ...s, coins: s.coins + value, owned: { ...s.owned, [id]: s.owned[id] - 1 } };
+      if (s.owned.includes(id) || s.coins < price) return s;
+      return { ...s, coins: s.coins - price, owned: [...s.owned, id] };
     });
 
   return (
     <section>
+      <h2>Garaje y concesionaria</h2>
+      <p className="muted">Gana carreras para conseguir monedas y compra autos más rápidos.</p>
       <div className="progress-wrap">
         <div className="progress-text">
           <b>Colección: {have} / {CARS.length}</b>
@@ -31,22 +33,15 @@ export default function Garage({ save, update }: Props) {
 
       <div className="grid">
         {CARS.map((car) => {
-          const n = save.owned[car.id] ?? 0;
-          if (!n) {
-            return (
-              <div key={car.id} className="card card-locked">
-                <div className="lock">?</div>
-                <h3>Auto bloqueado</h3>
-                <small className="muted">{RARITY[car.rarity].label}</small>
-              </div>
-            );
-          }
+          const owned = save.owned.includes(car.id);
           return (
-            <div key={car.id} className="slot">
-              <CarCard car={car} count={n} />
-              {n > 1 && (
-                <button className="btn btn-sell" onClick={() => sell(car.id, RARITY[car.rarity].sell)}>
-                  Vender repetido · 🪙 {RARITY[car.rarity].sell}
+            <div key={car.id} className={`slot ${owned ? "" : "slot-locked"}`}>
+              <CarCard car={car} />
+              {owned ? (
+                <div className="owned">✅ Es tuyo</div>
+              ) : (
+                <button className="btn btn-buy" disabled={save.coins < car.price} onClick={() => buy(car.id, car.price)}>
+                  Comprar · 🪙 {car.price}
                 </button>
               )}
             </div>
